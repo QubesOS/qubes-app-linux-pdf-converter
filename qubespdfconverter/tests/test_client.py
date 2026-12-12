@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 
 import asyncio
+import errno
 import os
 import signal
 import subprocess
@@ -353,6 +354,22 @@ class TC_ClientCancel(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result, FFMPEG_MISSING_EXIT_CODE)
+
+
+class TC_Archive(unittest.TestCase):
+    def test_000_archive_from_other_filesystem(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            source = Path(tmpdir, "test.pdf")
+            source.write_bytes(b"untrusted")
+            archive = Path(tmpdir, "QubesUntrustedPDFs")
+            exdev = OSError(errno.EXDEV, os.strerror(errno.EXDEV))
+            with mock.patch("os.rename", side_effect=exdev):
+                Job(source, 0)._archive(archive)
+
+            self.assertFalse(source.exists())
+            self.assertEqual(
+                Path(archive, "test.pdf").read_bytes(), b"untrusted"
+            )
 
 
 class TC_ExpandDir(unittest.TestCase):

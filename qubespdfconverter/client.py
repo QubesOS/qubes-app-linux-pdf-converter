@@ -802,7 +802,7 @@ class Job:
     def _archive(self, archive):
         """Move original file into an archival directory"""
         Path.mkdir(archive, exist_ok=True)
-        self.path.rename(Path(archive, self.path.name))
+        shutil.move(self.path, Path(archive, self.path.name))
 
 
     async def _receive_video_output(self):
