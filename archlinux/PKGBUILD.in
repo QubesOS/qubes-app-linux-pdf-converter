@@ -9,6 +9,7 @@ makedepends=(git python-sphinx python-setuptools)
 depends=(
     graphicsmagick
     poppler
+    qpdf
     python-click
     python-pillow
     python-tqdm

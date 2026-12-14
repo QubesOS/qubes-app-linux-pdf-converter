@@ -18,6 +18,7 @@ Architecture: any
 Depends:
  poppler-utils,
  graphicsmagick,
+ qpdf,
  python3 (>= 3.7.0),
  python3-click,
  python3-magic,
