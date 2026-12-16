@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 
 import asyncio
+import errno
 import os
 import signal
 import subprocess
@@ -353,6 +354,35 @@ class TC_ClientCancel(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result, FFMPEG_MISSING_EXIT_CODE)
+
+    def test_014_archive_from_other_filesystem(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            source = Path(tmpdir, "test.pdf")
+            source.write_bytes(b"untrusted")
+            archive = Path(tmpdir, "QubesUntrustedPDFs")
+            exdev = OSError(errno.EXDEV, os.strerror(errno.EXDEV))
+            with mock.patch("os.rename", side_effect=exdev):
+                Job(source, 0)._archive(archive)
+
+            self.assertFalse(source.exists())
+            self.assertEqual(
+                Path(archive, "test.pdf").read_bytes(), b"untrusted"
+            )
+
+    def test_015_archive_keeps_other_rename_errors(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            source = Path(tmpdir, "test.pdf")
+            source.write_bytes(b"new")
+            archive = Path(tmpdir, "QubesUntrustedPDFs")
+            archive.mkdir()
+            Path(archive, "test.pdf").write_bytes(b"old")
+            eacces = PermissionError(errno.EACCES, os.strerror(errno.EACCES))
+            with mock.patch("os.rename", side_effect=eacces):
+                with self.assertRaises(PermissionError):
+                    Job(source, 0)._archive(archive)
+
+            self.assertEqual(source.read_bytes(), b"new")
+            self.assertEqual(Path(archive, "test.pdf").read_bytes(), b"old")
 
 
 class TC_ExpandDir(unittest.TestCase):
