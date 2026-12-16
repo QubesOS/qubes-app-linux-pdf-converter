@@ -23,6 +23,7 @@
 
 import asyncio
 import click
+import errno
 import functools
 import logging
 import os
@@ -802,7 +803,12 @@ class Job:
     def _archive(self, archive):
         """Move original file into an archival directory"""
         Path.mkdir(archive, exist_ok=True)
-        self.path.rename(Path(archive, self.path.name))
+        try:
+            self.path.rename(Path(archive, self.path.name))
+        except OSError as e:
+            if e.errno != errno.EXDEV:
+                raise
+            shutil.move(self.path, archive)
 
 
     async def _receive_video_output(self):
