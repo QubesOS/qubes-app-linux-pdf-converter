@@ -47,6 +47,7 @@ BuildRequires: qubes-core-qrexec
 %{?python_disable_dependency_generator}
 
 Requires:	poppler-utils GraphicsMagick
+Requires:	qpdf
 %if 0%{?is_opensuse}
 Recommends:	(python-nautilus-common-files if nautilus)
 %else
